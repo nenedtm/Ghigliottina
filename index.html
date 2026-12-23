@@ -252,12 +252,12 @@ function dbLine(){
  return 'Carico le manche…';
 }
 function vTitle(){
- return '<section class="screen center'+(S.enter?' enter':'')+'" style="padding-top:56px;padding-bottom:110px">'+
+ return '<section class="screen center'+(S.enter?' enter':'')+'" style="padding-top:50px;padding-bottom:130px">'+
  '<button class="editlink" data-a="edit">✎ Modifica le manche</button><button class="editlink" style="right:auto;left:70px" data-a="fs">⛶ Schermo intero</button>'+
- '<div class="kicker">L\'edizione di famiglia</div><h1 class="logo fit">La<br>Parentigliottina</h1>'+
+ '<div class="kicker">L\'edizione di famiglia</div><h1 class="logo fit" style="font-size:150px;margin:10px 0 6px">La<br>Parentigliottina</h1>'+
  '<p class="tag">Il gioco in cui la vera eredità sono i parenti</p>'+
  '<div class="for" style="margin:16px 0 26px">'+esc(DEDICA||'')+'</div>'+
- '<button class="btn'+(S.tf===0?' focus':'')+'" data-a="1">Gioca</button><div style="margin-top:18px"><button class="btn'+(S.tf===1?' focus':'')+'" style="height:76px;font-size:34px;min-width:300px;padding:0 44px" data-a="reset">'+(S.rc?'Sicuro? Premi ancora':'↺ Azzera i progressi')+'</button></div><div class="dbst" style="margin-top:12px;min-height:0;font-size:28px">'+dbLine()+'</div>'+hint('<b>▲ ▼</b> per cambiare &nbsp;·&nbsp; <b>OK</b> per confermare')+'</section>';
+ '<button class="btn'+(S.tf===0?' focus':'')+'" data-a="1">Gioca</button><div style="margin-top:18px"><button class="btn'+(S.tf===1?' focus':'')+'" style="height:76px;font-size:34px;min-width:300px;padding:0 44px" data-a="reset">'+(S.rc?'Sicuro? Premi ancora':'↺ Azzera i progressi')+'</button></div>'+hint(dbLine()+' &nbsp;·&nbsp; <b>▲ ▼</b> cambia &nbsp;·&nbsp; <b>OK</b> conferma')+'</section>';
 }
 function doReset(){
  if(!S.rc){S.rc=true;clearTimeout(S.rct);S.rct=setTimeout(function(){S.rc=false;if(S.screen==='title')render()},5000);render();return}
