@@ -227,7 +227,7 @@ function save(){try{localStorage.setItem('parentigliottina2',JSON.stringify(S.do
 function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
 function norm(s){return s.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9]/g,'')}
 
-var S={screen:'title',pg:0,lf:0,cur:null,num:1,pi:0,prize:START,picks:[],flip:false,focus:0,fb:null,lock:false,
+var S={tf:0,rc:false,rct:null,screen:'title',pg:0,lf:0,cur:null,num:1,pi:0,prize:START,picks:[],flip:false,focus:0,fb:null,lock:false,
 text:'',t:SECS,timer:null,kx:0,ky:0,res:null,enter:true,done:load()};
 
 function goodIdx(){return S.flip?0:1}
@@ -257,7 +257,11 @@ function vTitle(){
  '<div class="kicker">L\'edizione di famiglia</div><h1 class="logo fit">La<br>Parentigliottina</h1>'+
  '<p class="tag">Il gioco in cui la vera eredità sono i parenti</p>'+
  '<div class="for" style="margin:40px 0 44px">'+esc(DEDICA||'')+'</div>'+
- '<button class="btn focus" data-a="1">Gioca</button><div class="dbst">'+dbLine()+'</div>'+hint('Premi <b>OK</b> sul telecomando')+'</section>';
+ '<button class="btn'+(S.tf===0?' focus':'')+'" data-a="1">Gioca</button><div style="margin-top:26px"><button class="btn'+(S.tf===1?' focus':'')+'" style="height:84px;font-size:38px;min-width:300px;padding:0 44px" data-a="reset">'+(S.rc?'Sicuro? Premi ancora':'↺ Azzera i progressi')+'</button></div><div class="dbst">'+dbLine()+'</div>'+hint('<b>▲ ▼</b> per cambiare &nbsp;·&nbsp; <b>OK</b> per confermare')+'</section>';
+}
+function doReset(){
+ if(!S.rc){S.rc=true;clearTimeout(S.rct);S.rct=setTimeout(function(){S.rc=false;if(S.screen==='title')render()},5000);render();return}
+ clearTimeout(S.rct);S.rc=false;S.done={};save();try{localStorage.removeItem('parentigliottina2')}catch(e){}S.tf=0;S.pg=0;S.lf=0;render();
 }
 function vLevels(){
  var tot=0,i,m,d,t='',p=S.pg,cnt=lvCount(p),won=0,pills='',j,lw,lc,c2;
@@ -394,7 +398,10 @@ function clampLevels(){
 function onKey(a){
  if(S.lock)return;
  var sc=S.screen,f,len,p,c;
- if(sc==='title'){if(a==='OK'&&M.length){clampLevels();go('levels')}}
+ if(sc==='title'){
+  if(a==='U'||a==='D'){S.tf=(a==='D')?1:0;S.rc=false;render()}
+  else if(a==='OK'){if(S.tf===1){doReset()}else if(M.length){clampLevels();go('levels')}}
+ }
  else if(sc==='levels'){
   p=S.pg;c=lvCount(p);f=S.lf;
   if(a==='L'){if(f>0)f--;else if(p>0){S.pg=p-1;f=lvCount(p-1)-1}}
@@ -443,7 +450,7 @@ document.addEventListener('keydown',function(e){
 document.getElementById('app').addEventListener('click',function(e){
  var t=e.target;if(MODE==='game')goFull();
  while(t&&t!==this){
-  if(t.hasAttribute('data-a')){if(t.getAttribute('data-a')==='edit'){setMode('ed');return}if(t.getAttribute('data-a')==='fs'){FST=0;goFull();return}onKey('OK');return}
+  if(t.hasAttribute('data-a')){if(t.getAttribute('data-a')==='edit'){setMode('ed');return}if(t.getAttribute('data-a')==='fs'){FST=0;goFull();return}if(t.getAttribute('data-a')==='reset'){S.tf=1;doReset();return}onKey('OK');return}
   if(t.hasAttribute('data-i')){S.lf=+t.getAttribute('data-i');onKey('OK');return}
   if(t.hasAttribute('data-b')){S.focus=+t.getAttribute('data-b');onKey('OK');return}
   if(t.hasAttribute('data-k')){if(S.lock)return;S.ky=+t.getAttribute('data-y');S.kx=+t.getAttribute('data-x');pressKey(t.getAttribute('data-k'));return}
